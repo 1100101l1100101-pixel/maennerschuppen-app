@@ -683,14 +683,36 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const o of [$('
 const synth=window.speechSynthesis;let hl=null,TTS=null;
 const cl=window.claude;if(cl&&cl.use)cl.use('tts').then(t=>{TTS=t;if(t)t.onState(({state})=>{if(state==='idle'){hl?.classList.remove('speaking');hl=null}})}).catch(()=>{});
 const ttsMsg=m=>{$('ttsNote').textContent=m;toast('Vorlesen',m)};
-function stopRead(){try{TTS&&TTS.stop()}catch(e){}try{synth&&synth.cancel()}catch(e){}hl?.classList.remove('speaking');hl=null}
+let RQ=[],RKEEP=[],RGEN=0,RVOICE=null,RSTARTED=false;
+function pickVoice(){if(!synth)return null;const vs=synth.getVoices()||[];const de=vs.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith('de'));
+ RVOICE=de.find(v=>/de-de/i.test(v.lang)&&v.localService)||de.find(v=>/de-de/i.test(v.lang))||de[0]||null;return RVOICE}
+if(synth){pickVoice();try{synth.addEventListener('voiceschanged',pickVoice)}catch(e){synth.onvoiceschanged=pickVoice}}
+function stopRead(){RGEN++;RQ=[];try{TTS&&TTS.stop()}catch(e){}try{synth&&synth.cancel()}catch(e){}hl?.classList.remove('speaking');hl=null}
 function chunks(text){const out=[];for(const p of text.split(/\n+/).map(s=>s.trim()).filter(Boolean)){let s=p;while(s.length>1800){let i=s.lastIndexOf('. ',1800);if(i<200)i=1800;out.push(s.slice(0,i+1));s=s.slice(i+1).trim()}if(s)out.push(s)}return out}
+/* Kurze Stücke: Android-Chrome bricht lange Texte sonst stumm ab */
+function pieces(text){const out=[];for(const para of text.replace(/\u00AD/g,'').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean)){
+ const sents=para.match(/[^.!?…]+[.!?…]+["“”»«)]*\s*|[^.!?…]+$/g)||[para];let cur='';
+ for(let t of sents){t=t.trim();if(!t)continue;while(t.length>220){let i=t.lastIndexOf(' ',220);if(i<60)i=220;if(cur){out.push(cur);cur=''}out.push(t.slice(0,i));t=t.slice(i).trim()}
+  if((cur+' '+t).length>220){if(cur)out.push(cur);cur=t}else cur=cur?cur+' '+t:t}
+ if(cur)out.push(cur)}return out}
+function readNext(gen,rate){if(gen!==RGEN)return;if(!RQ.length){hl?.classList.remove('speaking');hl=null;return}
+ const u=new SpeechSynthesisUtterance(RQ.shift());u.lang=RVOICE?.lang||'de-DE';if(RVOICE)u.voice=RVOICE;u.rate=rate;u.pitch=1;u.volume=1;
+ u.onstart=()=>{RSTARTED=true};u.onend=()=>readNext(gen,rate);
+ u.onerror=e=>{if(gen!==RGEN||e.error==='interrupted'||e.error==='canceled')return;if(e.error==='language-unavailable'||e.error==='voice-unavailable'){noVoice();return}readNext(gen,rate)};
+ RKEEP.push(u);if(RKEEP.length>40)RKEEP.splice(0,20);synth.speak(u)}
+function noVoice(){hl?.classList.remove('speaking');hl=null;
+ ttsMsg('Das Handy spricht gerade nicht. Bitte prüfen: Lautstärke hoch? In den Handy-Einstellungen unter „Sprachausgabe“ (Text-in-Sprache) die „Sprachausgabe von Google“ wählen und Deutsch installieren.')}
 function say(text,el){if(!text||!text.trim())return;stopRead();
  if(el){hl=el;el.classList.add('speaking')}
  const rate=Number(A.tempo)||1;
  if(TTS){TTS.speak(chunks(text).map(t=>({text:t,language:'de'})),{rate}).catch(e=>{hl?.classList.remove('speaking');if(e&&e.code==='not_granted')ttsMsg('Vorlesen ist in den Einstellungen ausgeschaltet.');else if(e&&e.code==='rate_limited')ttsMsg('Kurz warten, dann noch einmal versuchen.')});return}
- if(synth&&window.SpeechSynthesisUtterance){try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate;const v=synth.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;u.onend=u.onerror=()=>{hl?.classList.remove('speaking')};synth.speak(u);setTimeout(()=>{if(!synth.speaking&&!synth.pending){hl?.classList.remove('speaking');ttsMsg('Dieses Gerät lässt hier kein Vorlesen zu. In der fertigen App nutzt es die Sprachausgabe des Handys.')}},1500);return}catch(e){}}
- hl?.classList.remove('speaking');ttsMsg('Dieses Gerät lässt hier kein Vorlesen zu. In der fertigen App nutzt es die Sprachausgabe des Handys.')}
+ if(!synth||!window.SpeechSynthesisUtterance){hl?.classList.remove('speaking');ttsMsg('Dieser Browser kann nicht vorlesen. Bitte die App in Chrome oder Safari öffnen.');return}
+ if(!RVOICE)pickVoice();
+ const gen=RGEN;RQ=pieces(text);RSTARTED=false;
+ try{synth.resume()}catch(e){}
+ /* nach cancel() kurz warten – sonst verschluckt Chrome den ersten Satz */
+ setTimeout(()=>readNext(gen,rate),180);
+ setTimeout(()=>{if(gen===RGEN&&!RSTARTED&&!synth.speaking)noVoice()},4000)}
 $('readPage').addEventListener('click',()=>{const v=document.querySelector('.view:not([hidden])');say(v.innerText)});
 $('readStop').addEventListener('click',stopRead);
 document.addEventListener('click',e=>{const r=e.target.closest('[data-read]');if(r){const t=document.querySelector(r.dataset.read);say(t.innerText,t)}});
