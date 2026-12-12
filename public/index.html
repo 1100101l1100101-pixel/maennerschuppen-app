@@ -948,7 +948,7 @@ function gSheet(id){const g=gById(id);if(!g)return;const mine=me&&g.members.incl
  <div class="dayl">${evs.map(e=>{const d=pd(e.date);return `<button data-evsheet="${e.id}"><span class="dt" style="min-width:3.6rem;padding:.3rem;font-size:.8rem">${d.getDate()}. ${MO[d.getMonth()]}</span><span><b>${esc(e.title)}</b><br><span class="small mute">${esc(e.time)} Uhr · ${counts(e).ja} kommen</span></span></button>`}).join('')||'<p class="mute small" style="margin:0">Keine Termine geplant.</p>'}</div>
  ${m?`<details style="margin-top:.8rem"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">+ Termin für die Gruppe anlegen</summary>
  <form id="fGEv"><label for="geT">Was</label><input id="geT" required><div class="two"><div><label for="geD">Datum</label><input id="geD" type="date" required></div><div><label for="geH">Uhrzeit</label><input id="geH" type="time" value="15:00"></div></div><label for="geP">Wo</label><input id="geP"><label for="geA">Adresse (für die Karte)</label><input id="geA"><label for="geB">Mitbringen</label><input id="geB"><label for="geI">Foto (freiwillig)</label><button type="button" class="btn cam" data-cam="geI" data-facing="environment">📷 Foto machen</button><span class="small mute galerie">oder aus der Galerie:</span><input id="geI" type="file" accept="image/*"><p class="small mute upmsg" id="geIMsg"></p><button class="btn" style="margin-top:.6rem">Termin anlegen &amp; Gruppe benachrichtigen</button></form></details>`:''}`);
- $('fPost')?.addEventListener('submit',async e=>{e.preventDefault();let img='';const fi=$('gpImg').files[0];if(fi){try{img=await upBild(fi,'beitrag',$('gpMsg'))}catch(err){return}}g.posts.push({by:me||'',t:$('gpTxt').value.trim(),img,at:Date.now()});save();gSheet(g.id);toast(g.name,'Neuigkeit an '+g.members.length+' Mitglieder geschickt.')});
+ $('fPost')?.addEventListener('submit',async e=>{e.preventDefault();let img='';const fi=$('gpImg').files[0];if(fi){try{img=await upBild(fi,'beitrag',$('gpMsg'))}catch(err){return}}(gById(g.id)||g).posts.push({by:me||'',t:$('gpTxt').value.trim(),img,at:Date.now()});save();gSheet(g.id);toast(g.name,'Neuigkeit an '+g.members.length+' Mitglieder geschickt.')});
  $('fGEv')?.addEventListener('submit',async e=>{e.preventDefault();let img='';const fi=$('geI').files[0];if(fi){try{img=await upBild(fi,'termin',$('geIMsg'))}catch(err){return}}const ev={img,id:'e'+Date.now(),group:g.id,title:$('geT').value.trim(),date:$('geD').value,time:$('geH').value,place:$('geP').value.trim(),addr:$('geA').value.trim(),bring:$('geB').value.trim(),rsvp:{}};S.events.push(ev);save();gSheet(g.id);const d=pd(ev.date);toast(g.name+': '+ev.title,`${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]} · ${ev.time} Uhr`,true)});
 }
 document.addEventListener('click',e=>{
@@ -1116,8 +1116,8 @@ async function upBild(file,kind,msgEl,square=false,max=1400){
  catch(e){say('Das Foto hat nicht geklappt: '+(e.message||'Fehler'));throw e}finally{busy(false)}}
 function fotoPrev(){const u=byId(me);if(!u)return;$('jFotoPrev').innerHTML=avH(u);$('jFotoDel').hidden=!okU(u.foto)}
 $('jFoto').addEventListener('change',async e=>{const f=e.target.files[0];const u=byId(me);if(!f||!u)return;
- try{const url=await upBild(f,'profil',$('jFotoMsg'),true,600);u.foto=url;save();fotoPrev();navs();$('jFotoMsg').textContent='Profilbild gespeichert ✓'}catch(err){}e.target.value=''});
-$('jFotoDel').addEventListener('click',()=>{const u=byId(me);if(!u)return;u.foto='';save();fotoPrev();navs();$('jFotoMsg').textContent='Profilbild entfernt.'});
+ try{const url=await upBild(f,'profil',$('jFotoMsg'),true,600);const {error:fe}=await sb.from('profile').update({foto_url:url}).eq('id',me);if(fe){$('jFotoMsg').textContent='Foto hochgeladen, aber nicht gespeichert: '+fe.message;return}for(const x of [byId(me),SNAP?.members.find(m=>m.id===me)])if(x)x.foto=url;fotoPrev();navs();$('jFotoMsg').textContent='Profilbild gespeichert ✓'}catch(err){}e.target.value=''});
+$('jFotoDel').addEventListener('click',async()=>{const u=byId(me);if(!u)return;const {error:fe}=await sb.from('profile').update({foto_url:null}).eq('id',me);if(fe){$('jFotoMsg').textContent='Das hat nicht geklappt: '+fe.message;return}for(const x of [byId(me),SNAP?.members.find(m=>m.id===me)])if(x)x.foto='';fotoPrev();navs();$('jFotoMsg').textContent='Profilbild entfernt.'});
 $('pImg').addEventListener('change',async e=>{const fs=[...e.target.files];for(const f of fs){try{pImgs.push(await upBild(f,'protokoll',$('pImgMsg')));pThumbs()}catch(err){break}}e.target.value=''});
 $('pThumbs').addEventListener('click',e=>{const b=e.target.closest('[data-pimgdel]');if(!b)return;pImgs.splice(+b.dataset.pimgdel,1);pThumbs()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(!b)return;e.preventDefault();
@@ -1173,7 +1173,7 @@ async function onSession(session){
  subscribe();
  if(first&&(cur==='willkommen'||cur==='anmelden'||cur==='mitmachen')){go('termine');toastPlain('Moin, '+(u.name||'').split(' ')[0]+'!','Schön, dass du da bist.')}else go(cur,false);
 }
-if(sb){sb.auth.getSession().then(({data})=>onSession(data.session));sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(()=>onSession(session),0)})}
+if(sb){sb.auth.getSession().then(({data})=>onSession(data.session));sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&session?.user?.id&&session.user.id===me)return;if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(()=>onSession(session),0)})}
 else toastPlain('Hinweis','Die Verbindung zur Datenbank konnte nicht geladen werden.');
 if(!window.claude){const k=document.querySelector('#fProt .ki');if(k)k.hidden=true}
 
