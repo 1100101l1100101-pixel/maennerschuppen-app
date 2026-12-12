@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Männerschuppen Flensburg</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#9b2c1f">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Männerschuppen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -996,6 +1003,8 @@ $('reset').addEventListener('click',()=>{S=structuredClone(DEMO);me=null;admin=f
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==cur&&VIEWS[h])go(h)});
 /* ================= LIVE: Supabase-Anbindung ================= */
 const SB_URL='https://ulhvsqrbpnuqxmbkylnv.supabase.co',SB_KEY='sb_publishable_nWAtfMLjLFzp6TxfldXYPg_f6mEPFxM';
+const AUTH_ERR=(()=>{const m=/(?:^|[#&?])error_code=([^&]+)/.exec(location.hash+'&'+location.search.slice(1));return m?decodeURIComponent(m[1]):null})();
+if(AUTH_ERR){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}):null;
 let SNAP=null,syncT=null,syncing=false,again=false,loaded=false,chan=null;
 const J=x=>JSON.stringify(x);
@@ -1077,7 +1086,19 @@ function subscribe(){if(chan||!sb)return;let t;const r=()=>{clearTimeout(t);t=se
 async function sendLink(email,name){
  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true,data:name?{name}:undefined}});
  return error}
-function linkSent(el,email){el.innerHTML=`<div class="card" style="border-left:6px solid var(--red)"><h3>Schau in dein Postfach</h3><p style="margin:0">Wir haben einen Anmelde-Link an <b>${esc(email)}</b> geschickt. Tippe in der E-Mail auf den Link – dann bist du drin.</p><p class="small mute" style="margin:.4rem 0 0">Keine Mail da? Bitte auch im Spam-Ordner nachsehen. Der Link gilt eine Stunde.</p></div>`}
+function linkSent(el,email){el.innerHTML=`<div class="card" style="border-left:6px solid var(--red)"><h3>Schau in dein Postfach</h3><p style="margin:0">Wir haben eine Anmelde-Mail an <b>${esc(email)}</b> geschickt. Tippe in der Mail auf den Link – dann bist du drin.</p><p class="small" style="margin:.5rem 0 0"><b>Wichtig:</b> Immer die <b>neueste</b> Mail öffnen. Jede neue Anforderung macht ältere Links ungültig.</p><p class="small mute" style="margin:.4rem 0 0">Keine Mail da? Bitte auch im Spam-Ordner nachsehen.</p><form class="codeF" data-mail="${esc(email)}" style="margin-top:.8rem"><label style="margin-top:0">Steht in der Mail ein Zahlen-Code? Dann hier eingeben:</label><div style="display:flex;gap:8px"><input class="codeI" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" placeholder="z. B. 123456" required style="flex:1;font-size:1.3rem;letter-spacing:.15em"><button class="btn">Anmelden</button></div><p class="small mute codeM" style="margin:.3rem 0 0"></p></form></div>`}
+document.addEventListener('submit',async e=>{const f=e.target.closest('.codeF');if(!f)return;e.preventDefault();e.stopPropagation();
+ const token=f.querySelector('.codeI').value.replace(/\D/g,''),m=f.querySelector('.codeM');if(token.length<6){m.textContent='Bitte den ganzen Code eingeben.';return}
+ m.textContent='Einen Moment …';const {error}=await sb.auth.verifyOtp({email:f.dataset.mail,token,type:'email'});
+ if(error){m.textContent=/expired|invalid/i.test(error.message)?'Der Code ist abgelaufen oder falsch. Bitte einen neuen anfordern und den Code aus der neuesten Mail nehmen.':'Das hat nicht geklappt: '+error.message;return}
+ m.textContent='Angemeldet ✓';$('ovl').hidden=true},true);
+function authErrSheet(code){const exp=code==='otp_expired';
+ sheet(`<h2 id="shH">Der Anmelde-Link hat nicht geklappt</h2>
+ <p>${exp?'Dieser Link ist abgelaufen oder wurde schon benutzt.':'Bei der Anmeldung ist etwas schiefgegangen.'} Das passiert meistens, wenn mehrere Anmelde-Mails angekommen sind und eine ältere geöffnet wurde.</p>
+ <p><b>So klappt es:</b> Neuen Link anfordern und dann nur die <b>neueste</b> Mail öffnen.</p>
+ <form id="fRe"><label for="reMail">Deine E-Mail-Adresse</label><input id="reMail" type="email" required autocomplete="email"><button class="btn" style="width:100%;margin-top:.8rem">Neuen Link schicken</button><div id="reMsg" class="small mute" style="margin-top:.6rem"></div></form>`);
+ $('fRe').addEventListener('submit',async ev=>{ev.preventDefault();const email=$('reMail').value.trim().toLowerCase();if(!email)return;$('reMsg').textContent='Einen Moment …';
+  const err=await sendLink(email);if(err){$('reMsg').textContent='Das hat nicht geklappt: '+err.message;return}linkSent($('reMsg'),email)})}
 /* ---------- Bilder hochladen ---------- */
 function shrink(file,max,square){return new Promise((ok,no)=>{const url=URL.createObjectURL(file);const img=new Image();
  img.onload=()=>{let sx=0,sy=0,sw=img.naturalWidth,sh=img.naturalHeight;if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
@@ -1166,7 +1187,9 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-welcome]')){e.s
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wel').hidden)closeWel()});
 let seen=false;try{seen=localStorage.getItem(WKEY)==='1'}catch(e){}
 const h=location.hash.slice(1);go(VIEWS[h]?h:'willkommen',false);
-if(!seen&&!me&&!admin)openWel();
+if(AUTH_ERR)setTimeout(async()=>{let ok=false;try{ok=!!(await sb?.auth.getSession())?.data?.session}catch(e){}if(!ok){$('wel').hidden=true;try{localStorage.setItem(WKEY,'1')}catch(e){}authErrSheet(AUTH_ERR)}},600);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(!seen&&!me&&!admin&&!AUTH_ERR)openWel();
 }
 </script>
 </body>
