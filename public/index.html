@@ -88,11 +88,12 @@ label{display:block;font-weight:700;margin:.8rem 0 .25rem}
 .seg button{background:var(--soft);color:var(--ink);border-color:var(--line);font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grp{padding:.7rem 0;border-bottom:1px solid var(--line)}.grp>b{display:block;margin-bottom:.2rem}
+.xbtn{position:sticky;top:0;float:right;z-index:3;margin:-.4rem -.4rem .4rem .6rem;display:inline-flex;align-items:center;gap:.4rem;min-height:48px;padding:0 1.1rem;border-radius:999px;border:0;background:var(--redbg);color:var(--on);font-size:1.05rem;font-weight:800;box-shadow:0 2px 8px #0003}.xbtn span{font-size:1.2rem}
 .x{position:absolute;right:12px;top:10px;background:none;color:var(--ink);font-size:1.6rem;line-height:1;padding:0 .6rem}
 </style>
 <div id="a11y" hidden>
  <div class="pan" role="dialog" aria-modal="true" aria-labelledby="a11yH" style="position:relative">
-  <button class="x" data-close aria-label="Schließen">×</button>
+  <button class="xbtn" data-close aria-label="Schließen"><span aria-hidden="true">✕</span> Schließen</button>
   <h2 id="a11yH">Ansicht, Farben &amp; Vorlesen</h2>
   <p class="mute small">Alles bleibt auf diesem Gerät gespeichert.</p>
   <div class="grp" id="farbGrp"><b>Farben &amp; Thema</b>
@@ -118,6 +119,7 @@ label{display:block;font-weight:700;margin:.8rem 0 .25rem}
   <div class="grp"><b>Links unterstreichen</b><div class="seg" data-set="links"><button data-v="aus">Aus</button><button data-v="an">An</button></div></div>
   <div class="grp"><b>Bewegung</b><div class="seg" data-set="bewegung"><button data-v="an">Normal</button><button data-v="aus">Keine Animationen</button></div></div>
   <button class="btn2" id="a11yReset" style="margin-top:1rem;width:100%">Alles zurücksetzen</button>
+  <button class="btn" data-close style="width:100%;margin-top:.8rem;min-height:52px;font-size:1.1rem">Fertig</button>
  </div>
 </div>
 
