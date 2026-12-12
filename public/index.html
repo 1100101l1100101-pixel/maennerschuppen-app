@@ -108,7 +108,7 @@ label{display:block;font-weight:700;margin:.8rem 0 .25rem}
   <div class="grp"><b>Vorlesen</b>
    <div class="seg"><button id="readPage">▶ Diese Seite vorlesen</button><button id="readStop">■ Stopp</button></div>
    <div class="seg" data-set="vorlesen"><button data-v="aus">Antippen liest nicht vor</button><button data-v="an">Antippen liest vor</button></div>
-   <div class="seg" data-set="tempo"><button data-v="0.8">Langsam</button><button data-v="1">Normal</button><button data-v="1.2">Schneller</button></div>
+   <div class="seg" data-set="tempo"><button data-v="1.1">Langsam</button><button data-v="1.6">Normal</button><button data-v="2">Schnell</button><button data-v="2.5">Sehr schnell</button></div>
    <p class="small mute" id="ttsNote" style="margin:.2rem 0 0"></p>
   </div>
   <div class="grp"><b>Listen oder Kacheln</b><div class="seg" data-set="ansicht"><button data-v="liste">☰ Liste – wenig scrollen</button><button data-v="kacheln">▦ Kacheln – mit Bildern</button></div></div>
@@ -645,8 +645,9 @@ const upcoming=()=>S.events.filter(e=>pd(e.date)>=today()).sort((a,b)=>a.date.lo
 const counts=ev=>{const c={ja:0,vielleicht:0,nein:0};for(const r of Object.values(ev.rsvp))c[r.s]++;return c};
 
 /* ---------- Barrierefreiheit ---------- */
-const A_DEF={ansicht:'liste',farbe:'schuppen',cMain:'#9b2c1f',cAcc:'#d9a35b',cBg:'#fbfaf7',modus:'auto',kontrast:'normal',size:'100',schrift:'standard',links:'aus',bewegung:'an',vorlesen:'aus',tempo:'1'};
+const A_DEF={ansicht:'liste',farbe:'schuppen',cMain:'#9b2c1f',cAcc:'#d9a35b',cBg:'#fbfaf7',modus:'auto',kontrast:'normal',size:'100',schrift:'standard',links:'aus',bewegung:'an',vorlesen:'aus',tempo:'1.6'};
 let A={...A_DEF};try{Object.assign(A,JSON.parse(localStorage.getItem(AKEY)||'{}'))}catch(e){}
+A.tempo=({'0.8':'1.1','1':'1.6','1.2':'2'})[A.tempo]||A.tempo;
 function applyA(){const r=document.documentElement;
  r.dataset.ansicht=A.ansicht;document.querySelectorAll('.vt button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ansicht===A.ansicht)));
  r.dataset.modus=A.modus;r.dataset.kontrast=A.kontrast;r.dataset.schrift=A.schrift;r.dataset.links=A.links;r.dataset.bewegung=A.bewegung;r.dataset.vorlesen=A.vorlesen;r.style.fontSize=A.size+'%';
