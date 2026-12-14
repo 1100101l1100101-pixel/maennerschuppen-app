@@ -435,6 +435,36 @@ label{display:block;font-weight:700;margin:.8rem 0 .25rem}
 
 <!-- MITMACHEN -->
 <style>.form{max-width:46rem}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}@media(max-width:600px){.two{grid-template-columns:1fr}}.tpk{display:flex;flex-wrap:wrap;gap:6px}.tpk label{display:inline-flex;gap:8px;align-items:center;font-weight:400;margin:0;padding:.35rem .8rem;border:var(--bw) solid var(--line);border-radius:99px;cursor:pointer;min-height:44px}.tpk input{width:22px;height:22px;min-height:0}</style>
+<section id="v-faq" class="view" hidden>
+ <style>
+ #v-faq .fsearch{padding:.4rem 0 .6rem}
+ #v-faq .fsearch input{width:100%;font-size:1.15rem;min-height:54px;padding:0 1rem;border-radius:14px}
+ #v-faq .fcats{display:flex;flex-wrap:wrap;gap:8px;margin:.4rem 0 .2rem}
+ #v-faq .fcats button{min-height:44px;padding:0 1rem;border-radius:999px;border:var(--bw) solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+ #v-faq .fcats button[aria-pressed=true]{background:var(--redbg);color:var(--on);border-color:transparent}
+ #v-faq h3.fcat{margin:1.4rem 0 .5rem}
+ #v-faq details{background:var(--card);border:var(--bw) solid var(--line);border-radius:14px;margin:.5rem 0}
+ #v-faq summary{cursor:pointer;list-style:none;padding:.9rem 1rem;font-weight:700;font-size:1.08rem;display:flex;gap:.6rem;align-items:flex-start;min-height:52px}
+ #v-faq summary::-webkit-details-marker{display:none}
+ #v-faq summary::before{content:"+";flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;line-height:1}
+ #v-faq details[open] summary::before{content:"–"}
+ #v-faq .fa{padding:0 1rem 1rem 3.2rem}
+ #v-faq .fa p{margin:0 0 .6rem;max-width:62ch}
+ #v-faq .fmeta{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+ #v-faq .fmeta button{min-height:40px;padding:0 .9rem;border-radius:999px;border:var(--bw) solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;cursor:pointer}
+ #v-faq .fsrc{font-size:.85rem;color:var(--mute)}
+ #v-faq mark{background:#ffe08a;color:#000;border-radius:3px;padding:0 2px}
+ #v-faq .fnone{padding:1rem;background:var(--card);border-radius:14px;border:var(--bw) dashed var(--line)}
+ @media(max-width:500px){#v-faq .fa{padding-left:1rem}}
+ #v-faq .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ </style>
+ <h2>Häufige Fragen</h2>
+ <p class="mute" style="max-width:62ch;margin-top:0">Antworten rund um den Männerschuppen und die App. Tippe auf eine Frage, um die Antwort zu lesen – oder such oben nach einem Stichwort.</p>
+ <div class="fsearch" data-keep="1"><label for="faqQ" class="sr">Frage suchen</label><input id="faqQ" type="search" placeholder="🔍 Wonach suchst du? z. B. Kosten, Anmelden, Werkzeug" autocomplete="off" enterkeyhint="search"><div class="fcats" id="faqCats" role="group" aria-label="Themen"></div><p class="small mute" id="faqCount" aria-live="polite" style="margin:.3rem 0 0"></p></div>
+ <div id="faqList" data-keep="1"></div>
+ <p class="small mute" data-keep="1" style="margin-top:1.6rem;max-width:62ch">Viele Antworten sind frei übertragen und an Flensburg angepasst nach den häufigen Fragen der <a href="https://menssheds.org.uk/faq/" target="_blank" rel="noopener">UK Men’s Sheds Association</a> (Original auf Englisch) und nach den Informationen der <a href="https://www.uni-bremen.de/maennerschuppen" target="_blank" rel="noopener">Universität Bremen</a>. Bei jeder Antwort steht, woher sie stammt.</p>
+</section>
+
 <section id="v-mitmachen" class="view" hidden>
  <h2 id="joinH">Mitmachen</h2>
  <p class="mute">Erzähl kurz, was du kannst und was du dir wünschst. Mehrere Dinge mit Komma trennen.</p>
@@ -532,6 +562,7 @@ table td,table th{padding:.5rem;border-bottom:1px solid var(--line);text-align:l
 </style>
 <footer><div class="wrap fgrid">
  <div><b>Männerschuppen Flensburg</b><br>Version 1 · Technik: GRENZWERK gUG</div>
+ <div><b>Hilfe</b><br><button class="linkbtn" data-go="faq" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">Häufige Fragen (FAQ)</button></div>
  <div><b>Verein &amp; Rechtliches</b><br>Impressum, Datenschutz und Satzung des Männerschuppens Flensburg – folgen nach der Gründung.</div>
  <div><b>Vorlagen zur Vereinsgründung</b>
   <a href="https://anstiftung.de/images/jdownloads/sonstige/Kommentierte_Mustersatzung.pdf">Kommentierte Mustersatzung (anstiftung – offene Werkstätten)</a>
@@ -719,9 +750,69 @@ $('readStop').addEventListener('click',stopRead);
 document.addEventListener('click',e=>{const r=e.target.closest('[data-read]');if(r){const t=document.querySelector(r.dataset.read);say(t.innerText,t)}});
 $('main').addEventListener('click',e=>{if(A.vorlesen!=='an'||e.target.closest('button,a,input,select,textarea,label'))return;const el=e.target.closest('p,h1,h2,h3,li,.chip');if(el)say(el.innerText,el)});
 
+const FAQ_SRC={uk:['UK Men’s Sheds Association','https://menssheds.org.uk/faq/'],hb:['Universität Bremen, Projekt Männerschuppen','https://www.uni-bremen.de/maennerschuppen']};
+const FAQ_CATS=[['idee','Die Idee'],['mitmachen','Mitmachen'],['schuppen','Im Schuppen'],['sicher','Sicherheit & Gesundheit'],['app','Die App']];
+const FAQ=[
+/* Die Idee */
+{c:'idee',src:'hb',q:'Was ist ein Männerschuppen?',k:'mens shed men’s shed bedeutung erklärung',a:'Ein Treffpunkt für Männer, an dem man gemeinsam etwas tut: reparieren, bauen, kochen, reden. Es ist kein Kurs und kein Programm – die Männer bestimmen selbst, was passiert. Wichtig ist das Miteinander: Kontakte knüpfen, Wissen weitergeben, voneinander lernen.'},
+{c:'idee',src:'uk',q:'Woher kommt die Idee?',k:'geschichte australien england irland',a:'Die Idee stammt aus Australien und hat sich von dort in viele Länder verbreitet, unter anderem nach Großbritannien, Irland, Kanada und Neuseeland. In Großbritannien gibt es inzwischen über tausend solcher „Sheds“. In Deutschland hat die Universität Bremen mehrere Männerschuppen gegründet und wissenschaftlich begleitet.'},
+{c:'idee',src:'uk',q:'Ist das eine Therapie- oder Pflegegruppe?',k:'pflege betreuung therapie hilfe begleitperson',a:'Nein. Im Männerschuppen hilft man sich gegenseitig, aber niemand wird gepflegt oder betreut. Wer im Alltag Unterstützung braucht, ist trotzdem willkommen – die Begleitperson bleibt dann einfach mit dabei.'},
+{c:'idee',src:'uk',q:'Wer leitet den Männerschuppen?',k:'leitung chef verantwortlich koordination',a:'Die Männer selbst. Es gibt keinen Chef, der Aufgaben verteilt. Ein paar Leute kümmern sich um die Organisation – in der App heißen sie „Koordination“. Entscheidungen trifft die Gruppe gemeinsam, festgehalten werden sie in den Protokollen.'},
+{c:'idee',src:'uk',q:'Warum „Männer“-Schuppen? Dürfen auch Frauen kommen?',k:'frauen gemischt name warum männer',a:'Die Idee entstand, weil viele Angebote eher Frauen erreichen und Männer schwer Anschluss finden. Deshalb ist der Männerschuppen bewusst ein Ort für Männer. Ob es auch gemischte Treffen gibt, entscheidet jeder Schuppen selbst – in Flensburg legt das die Gruppe fest.'},
+{c:'idee',src:'hb',q:'Gibt es noch andere Männerschuppen in Deutschland?',k:'bremen niedersachsen poel deutschland andere standorte',a:'Ja, zum Beispiel in Bremen, in Niedersachsen und auf der Insel Poel. Die Universität Bremen unterstützt Männerschuppen in Norddeutschland, ausdrücklich auch in Schleswig-Holstein. Unter „Bremer Vorbild“ in dieser App steht mehr dazu.'},
+/* Mitmachen */
+{c:'mitmachen',src:'hb',q:'Wer kann mitmachen?',k:'alter wer darf ab 50 jung alt',a:'Jeder Mann, der Lust auf Gemeinschaft hat. Die Bremer Männerschuppen richten sich vor allem an Männer ab 50 – das ist aber keine strenge Grenze. Herkunft, Beruf oder Vorwissen spielen keine Rolle.'},
+{c:'mitmachen',src:'uk',q:'Muss ich handwerklich begabt sein?',k:'handwerk können erfahrung holz werkzeug anfänger',a:'Nein. Viele fangen ohne Erfahrung an. Die anderen zeigen gern, wie etwas geht. Und nicht alles ist Handwerk: Es wird auch gekocht, geredet, geplant und Kaffee getrunken.'},
+{c:'mitmachen',src:'uk',q:'Kann ich einfach mal vorbeischauen?',k:'besuchen schnuppern probieren kennenlernen',a:'Ja, gerne. Am besten vorher kurz Bescheid geben, damit dich jemand begrüßt. Die nächsten Treffen stehen unter „Termine“.'},
+{c:'mitmachen',src:'uk',q:'Was kostet das?',k:'kosten beitrag geld gebühr preis',a:'Schnuppern kostet nichts. Ob es später einen kleinen Beitrag gibt – zum Beispiel für Material oder Miete –, entscheidet die Gruppe gemeinsam. Den aktuellen Stand erfährst du beim Treffen oder bei der Koordination.'},
+{c:'mitmachen',src:'uk',q:'Was soll ich mitbringen oder anziehen?',k:'kleidung schuhe mitbringen ausrüstung',a:'Normalerweise nichts Besonderes. Zieh Sachen an, die schmutzig werden dürfen, und feste Schuhe. Was du für einen bestimmten Termin brauchst, steht beim Termin unter „Bitte mitbringen“.'},
+{c:'mitmachen',src:'uk',q:'Sagt mir dort jemand, was ich tun soll?',k:'aufgaben vorschriften zwang müssen',a:'Nein. Du machst, worauf du Lust hast. Wenn du Hilfe möchtest oder etwas lernen willst, frag einfach – dafür ist der Männerschuppen da.'},
+{c:'mitmachen',src:'uk',q:'Gibt es eine Mitfahrgelegenheit?',k:'fahren auto abholen mitfahren weg anfahrt',a:'Einen festen Fahrdienst gibt es nicht. Oft nehmen sich die Männer aber gegenseitig mit. Frag einfach in der App unter „Nachrichten“ oder beim nächsten Treffen.'},
+{c:'mitmachen',src:'',q:'Ich bin nicht gut zu Fuß oder sehe schlecht. Kann ich trotzdem kommen?',k:'rollstuhl gehbehinderung sehen blind barrierefrei behinderung',a:'Ja. Sag vorher Bescheid, dann überlegen wir gemeinsam, was du brauchst. In der App kannst du oben über das Männchen-Symbol („Ansicht & Vorlesen“) die Schrift vergrößern, den Kontrast erhöhen und dir Texte vorlesen lassen.'},
+{c:'mitmachen',src:'',q:'Ich spreche wenig Deutsch. Bin ich willkommen?',k:'sprache dänisch englisch ausländer migration',a:'Ja. Männerschuppen sind offen für Männer aller Herkunft. Beim gemeinsamen Arbeiten braucht man oft weniger Worte, als man denkt – und irgendwer hilft beim Übersetzen.'},
+{c:'mitmachen',src:'',q:'Ich fühle mich einsam. Bin ich hier richtig?',k:'einsam allein traurig reden kontakt',a:'Ja, genau dafür gibt es den Männerschuppen: Hier trifft man Leute, ohne dass man viel erklären muss. Wenn es dir gerade richtig schlecht geht, ist auch die TelefonSeelsorge rund um die Uhr da – kostenlos und anonym unter 0800 111 0 111 oder 0800 111 0 222.'},
+/* Im Schuppen */
+{c:'schuppen',src:'hb',q:'Was macht man im Männerschuppen?',k:'aktivitäten tun programm angebote',a:'Das bestimmen die Männer selbst. Häufig sind Reparieren und Holzarbeiten, aber auch Kochen, Basteln und Upcycling, Gärtnern, Fotografieren, Computerhilfe oder einfach Gespräche über Gott und die Welt – auch über Gesundheit.'},
+{c:'schuppen',src:'uk',q:'Darf ich eigene Projekte mitbringen?',k:'eigenes projekt reparatur zuhause',a:'Meistens ja. Sprich vorher kurz ab, ob Platz und Werkzeug dafür da sind.'},
+{c:'schuppen',src:'uk',q:'Repariert ihr auch für andere?',k:'reparatur auftrag nachbarn öffentlichkeit',a:'Manche Männerschuppen erledigen kleine Reparaturen für Nachbarn oder soziale Einrichtungen. Ob und wie wir das in Flensburg machen, entscheidet die Gruppe.'},
+{c:'schuppen',src:'uk',q:'Verkauft ihr Sachen, die ihr baut?',k:'verkaufen markt weihnachtsmarkt basar',a:'Das kann man machen, zum Beispiel auf einem Weihnachtsmarkt. Das Geld kommt dann der Gruppe zugute. Ob wir das tun, legt die Gruppe gemeinsam fest.'},
+{c:'schuppen',src:'uk',q:'Nehmt ihr Werkzeug- oder Materialspenden an?',k:'spende werkzeug material holz nachlass',a:'Gern – aber bitte vorher fragen, damit genug Platz da ist. Was wir selbst nicht brauchen, geben wir an andere Werkstätten weiter.'},
+{c:'schuppen',src:'uk',q:'Gibt es Projekte mit Jüngeren?',k:'jugend kinder schule generationen',a:'Viele Männerschuppen arbeiten mit Schulen oder Jugendgruppen zusammen und geben ihr Wissen weiter. Wenn du eine Idee dafür hast, bring sie beim Treffen ein.'},
+/* Sicherheit & Gesundheit */
+{c:'sicher',src:'uk',q:'Wie ist das mit der Sicherheit an Maschinen?',k:'maschine säge bohrmaschine einweisung schutz',a:'An Maschinen arbeitet nur, wer eine Einweisung bekommen hat. Schutzbrille, Gehörschutz und feste Schuhe sind Pflicht, wo es nötig ist. Im Zweifel: lieber einmal mehr fragen.'},
+{c:'sicher',src:'uk',q:'Was passiert, wenn sich jemand verletzt oder es jemandem schlecht geht?',k:'unfall erste hilfe notfall krank 112',a:'Ein Erste-Hilfe-Kasten gehört in jeden Männerschuppen, und es ist gut, wenn mehrere Männer einen Erste-Hilfe-Kurs haben. Im Notfall sofort 112 anrufen.'},
+{c:'sicher',src:'hb',q:'Warum tut das der Gesundheit gut?',k:'gesundheit wohlbefinden forschung studie',a:'Die Universität Bremen hat untersucht, wie Männerschuppen wirken: Austausch und gemeinsames Tun wirken sich positiv auf Gesundheit und Wohlbefinden aus. Wer regelmäßig Leute trifft und etwas Sinnvolles tut, fühlt sich besser.'},
+/* Die App */
+{c:'app',src:'',q:'Wie melde ich mich an?',k:'login anmelden einloggen link mail code',a:'Tippe auf „Anmelden“ und gib deine E-Mail-Adresse ein. Du bekommst eine Mail mit einem Link. Öffne immer die neueste Mail – jede neue Anforderung macht ältere Links ungültig. Steht in der Mail ein Zahlen-Code, kannst du ihn auch direkt in der App eintippen.'},
+{c:'app',src:'',q:'Muss ich mich jedes Mal neu anmelden?',k:'angemeldet bleiben abmelden passwort',a:'Nein. Die App merkt sich deine Anmeldung auf dem Handy. Neu anmelden musst du dich erst nach „Abmelden“, auf einem neuen Handy oder wenn die Browserdaten gelöscht wurden.'},
+{c:'app',src:'',q:'Wie lege ich die App auf den Startbildschirm?',k:'installieren startbildschirm homescreen icon symbol iphone android',a:'Android: Seite in Chrome öffnen, dann auf „App installieren“ tippen oder im Menü (drei Punkte) „App installieren“ wählen. iPhone: Seite in Safari öffnen, auf das Teilen-Symbol tippen und „Zum Home-Bildschirm“ wählen.'},
+{c:'app',src:'',q:'Wie stelle ich ein Profilbild ein?',k:'foto bild profilbild kamera selfie',a:'Geh auf „Mein Profil“. Dort kannst du mit „Foto machen“ direkt ein Bild aufnehmen oder eins aus der Galerie wählen. So sehen die anderen, mit wem sie zu tun haben.'},
+{c:'app',src:'',q:'Wer sieht meine Daten?',k:'datenschutz daten privat sichtbar löschen',a:'Dein Profil sehen nur angemeldete Mitglieder. Nachrichten sehen nur du und dein Gesprächspartner. Die Daten liegen auf Servern in Frankfurt (EU). Wenn du aufhören möchtest, sag der Koordination Bescheid – dann werden deine Daten gelöscht.'},
+{c:'app',src:'',q:'Kann die App vorlesen oder größer schreiben?',k:'vorlesen schrift groß sehen kontrast stimme',a:'Ja. Tippe oben auf das Männchen-Symbol („Ansicht & Vorlesen“). Dort kannst du die Schrift vergrößern, Farben und Kontrast ändern und Texte vorlesen lassen – auch schneller oder langsamer.'},
+{c:'app',src:'',q:'Ich habe eine Idee für die App oder etwas klappt nicht.',k:'idee wunsch fehler problem vorschlag',a:'Schreib der Koordination unter „Nachrichten“ oder sprich sie beim Treffen an. Jede Idee wird gesammelt.'}
+];
+
+let faqCat='',faqBuilt=false;
+const fNorm=t=>String(t).toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'„“"«»]/g,'').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u');
+const fMark=(t,ws)=>{let h=esc(t);if(!ws.length)return h;for(const w of ws){if(w.length<2)continue;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(re,'<mark>$1</mark>')}return h};
+function faqV(){if(!faqBuilt){faqBuilt=true;
+  $('faqCats').innerHTML=[['','Alle'],...FAQ_CATS].map(([k,l])=>`<button data-fcat="${k}" aria-pressed="${k===faqCat}">${esc(l)}</button>`).join('');
+  $('faqQ').addEventListener('input',faqRender);
+  $('faqCats').addEventListener('click',e=>{const b=e.target.closest('[data-fcat]');if(!b)return;faqCat=b.dataset.fcat;$('faqCats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));faqRender()});
+  $('faqList').addEventListener('click',e=>{const r=e.target.closest('[data-fread]');if(r){const d=r.closest('details');say(d.querySelector('summary').innerText+'. '+d.querySelector('.fa p').innerText,d);return}
+   const g=e.target.closest('[data-fgo]');if(g){go(g.dataset.fgo,true)}});
+ }faqRender()}
+function faqRender(){const raw=$('faqQ').value.trim();const ws=raw?fNorm(raw).split(/\s+/).filter(w=>w.length>=2):[];
+ const hit=FAQ.filter(f=>(!faqCat||f.c===faqCat)&&(!ws.length||ws.every(w=>fNorm(f.q+' '+f.a+' '+f.k).includes(w))));
+ const rawWs=raw?raw.split(/\s+/).filter(Boolean):[];
+ $('faqCount').textContent=ws.length?(hit.length?`${hit.length} ${hit.length===1?'Antwort':'Antworten'} gefunden`:''):'';
+ if(!hit.length){$('faqList').innerHTML=`<div class="fnone"><b>Dazu haben wir noch keine Antwort.</b><p style="margin:.4rem 0 0">Probier ein anderes Wort – oder frag direkt die Koordination unter <button data-fgo="chat" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">Nachrichten</button>. Gute Fragen kommen dann hier mit rein.</p></div>`;return}
+ const open=ws.length>0&&hit.length<=4;
+ $('faqList').innerHTML=FAQ_CATS.filter(([k])=>hit.some(f=>f.c===k)).map(([k,l])=>`<h3 class="fcat">${esc(l)}</h3>`+hit.filter(f=>f.c===k).map(f=>{const s=FAQ_SRC[f.src];
+  return `<details${open?' open':''}><summary>${fMark(f.q,rawWs)}</summary><div class="fa"><p>${fMark(f.a,rawWs)}</p><div class="fmeta"><button type="button" data-fread>🔊 Vorlesen</button>${s?`<span class="fsrc">Angelehnt an: <a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>${f.src==='uk'?' (englisch)':''}</span>`:''}</div></div></details>`}).join('')).join('')}
 /* ---------- Navigation ---------- */
-const VIEWS={willkommen:['Willkommen',0],termine:['Termine',1],mitglieder:['Mitglieder',1],boerse:['Können & Wünsche',1],chat:['Nachrichten',1],gruppen:['Gruppen',1],protokolle:['Protokolle',1],anleitungen:['Anleitungen',0],bremen:['Bremer Vorbild',0],mitmachen:['Mitmachen',0],anmelden:['Anmelden',0],admin:['Koordination',2]};
-const TOP=['willkommen','termine','mitglieder','chat','gruppen','protokolle','anleitungen','boerse','bremen','mitmachen'];
+const VIEWS={willkommen:['Willkommen',0],termine:['Termine',1],mitglieder:['Mitglieder',1],boerse:['Können & Wünsche',1],chat:['Nachrichten',1],gruppen:['Gruppen',1],protokolle:['Protokolle',1],anleitungen:['Anleitungen',0],bremen:['Bremer Vorbild',0],faq:['Häufige Fragen',0],mitmachen:['Mitmachen',0],anmelden:['Anmelden',0],admin:['Koordination',2]};
+const TOP=['willkommen','termine','mitglieder','chat','gruppen','protokolle','anleitungen','boerse','bremen','faq','mitmachen'];
 const NI={willkommen:'<path d="M3 11 12 4l9 7M5 10v10h14V10"/>',termine:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',mitglieder:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 1 3 3 3 5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',mehr:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
 const svgI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 let cur='willkommen';
@@ -741,14 +832,14 @@ function go(v,focus){
  const locked=VIEWS[v][1]===1&&!(me||admin);
  [...sec.children].forEach(c=>{if(!c.matches('h2,style')&&!c.dataset.keep)c.hidden=locked});
  if(locked)sec.append($('gateTpl').content.cloneNode(true));
- else ({mitmachen:fillJoin,willkommen:home,gruppen:groups,protokolle:prots,anleitungen:vids,termine:termine,mitglieder:members,boerse:boerse,chat:chat,admin:adminV,anmelden:loginV}[v]||(()=>{}))();
+ else ({mitmachen:fillJoin,willkommen:home,gruppen:groups,protokolle:prots,anleitungen:vids,faq:faqV,termine:termine,mitglieder:members,boerse:boerse,chat:chat,admin:adminV,anmelden:loginV}[v]||(()=>{}))();
  navs();try{if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}catch(e){}
  if(focus!==false){window.scrollTo({top:0});$('main').focus({preventScroll:true})}
 }
 function sheet(html){$('shBody').innerHTML=html;lastFocus=document.activeElement;$('ovl').hidden=false;$('ovl').querySelector('[data-close]').focus()}
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){if(!$('ovl').hidden)$('ovl').hidden=true;go(g.dataset.go);if(g.hasAttribute('data-push'))setTimeout(()=>$('pushBtn')?.focus(),50);return}
- if(e.target.closest('[data-more]')){sheet(`<h2 id="shH">Mehr</h2><div class="more"><button data-welcome>Willkommen &amp; Anleitung<span>›</span></button>${['gruppen','protokolle','anleitungen','boerse','bremen','mitmachen',admin?'admin':'anmelden'].map(v=>`<button data-go="${v}">${VIEWS[v][0]}<span>›</span></button>`).join('')}${(me||admin)?'<button data-out>Abmelden<span>›</span></button>':''}</div>`);return}
+ if(e.target.closest('[data-more]')){sheet(`<h2 id="shH">Mehr</h2><div class="more"><button data-welcome>Willkommen &amp; Anleitung<span>›</span></button>${['faq','gruppen','protokolle','anleitungen','boerse','bremen','mitmachen',admin?'admin':'anmelden'].map(v=>`<button data-go="${v}">${VIEWS[v][0]}<span>›</span></button>`).join('')}${(me||admin)?'<button data-out>Abmelden<span>›</span></button>':''}</div>`);return}
  if(e.target.closest('[data-join]')){joinSheet();return}
  if(e.target.closest('[data-out]')){me=null;admin=false;peer=null;save();$('ovl').hidden=true;go('willkommen');return}
  const t=e.target.closest('[data-talk]');if(t){peer=t.dataset.talk;$('ovl').hidden=true;go('chat');return}
